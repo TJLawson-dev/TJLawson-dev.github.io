@@ -1,0 +1,1379 @@
+/* ==========================================================================
+   PORTFOLIO STYLES
+   Mobile-first: the base rules are written for small screens. The media
+   queries in section 19 ADD to them as the screen gets wider.
+
+   Contents
+    1. Registered properties and external font notes
+    2. Global colour, spacing and typography variables
+    3. Reset and base element styles
+    4. Accessibility utilities
+    5. Shared layout utilities, containers and sections
+    6. Typography
+    7. Header and navigation
+    8. Links and buttons
+    9. Homepage hero
+   10. Featured project cards
+   11. About section
+   12. Skills, tools, qualifications and certifications
+   13. Contact and footer
+   14. Shared case-study components
+   15. Travel brochure page
+   16. International English toolkit page
+   17. Accessible Responsive Portfolio page
+   18. Animations and keyframes
+   19. Responsive media queries
+   20. Reduced-motion and accessibility overrides
+
+   Cascade note: order matters in a few places. Section 17 deliberately
+   follows sections 7 and 8 so it can override them at equal specificity, and
+   section 19 must stay after the base rules it adjusts.
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1. REGISTERED PROPERTIES AND EXTERNAL FONT NOTES
+   Typed custom properties used by the automatic theme animation on the
+   Accessible Responsive Portfolio page (see section 18).
+   ========================================================================== */
+/* Font note: "Playfair Display" (used by .site-name) is loaded through the
+   HTML, so there is deliberately no @font-face rule in this file. */
+
+@property --portfolio-bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #faf7f2;
+}
+
+@property --portfolio-surface {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffffff;
+}
+
+@property --portfolio-surface-alt {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f0ebe2;
+}
+
+@property --portfolio-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #26272b;
+}
+
+@property --portfolio-muted {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #55565c;
+}
+
+@property --portfolio-border {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ddd6ca;
+}
+
+@property --portfolio-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #111111;
+}
+
+@property --portfolio-on-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffffff;
+}
+
+
+/* ==========================================================================
+   2. GLOBAL COLOUR, SPACING AND TYPOGRAPHY VARIABLES
+   Change a value here and it updates everywhere it is used.
+   ========================================================================== */
+:root {
+  /* Colours: warm cream neutrals plus ONE deep red accent */
+  --color-bg: #faf7f2;          /* warm off-white page background */
+  --color-surface: #ffffff;     /* cards and tags */
+  --color-surface-alt: #f0ebe2; /* alternate section bands */
+  --color-text: #26272b;        /* dark charcoal (about 15:1 on the background) */
+  --color-text-muted: #55565c;  /* secondary text (still above 4.5:1) */
+  --color-border: #ddd6ca;
+  --color-accent: #8b1e2d;      /* links, buttons, focus ring (about 7:1 on white) */
+  --color-accent-dark: #6b1521; /* hover state */
+  --color-on-accent: #ffffff;   /* text placed on top of the accent colour */
+
+  /* Subtle shadows (flat colour only, no gradients) */
+  --shadow-card: 0 1px 2px rgba(38, 39, 43, 0.06), 0 4px 12px rgba(38, 39, 43, 0.05);
+  --shadow-card-hover: 0 2px 4px rgba(38, 39, 43, 0.08), 0 8px 20px rgba(38, 39, 43, 0.08);
+
+  /* Typography: system fonts, so nothing has to download */
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-heading: var(--font-body);
+
+  /* clamp(min, preferred, max) makes text grow smoothly with screen width */
+  --text-base: 1.0625rem;
+  --text-small: 0.9375rem;
+  --text-lead: 1.1875rem;
+  --text-h3: 1.25rem;
+  --text-h2: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
+  --text-h1: clamp(2.125rem, 1.4rem + 3.6vw, 3.75rem);
+
+  /* Spacing scale (rem units respect the reader's browser font size) */
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+
+  /* Layout */
+  --max-width: 68rem;  /* widest the page content gets */
+  --measure: 40rem;    /* comfortable line length for paragraphs */
+  --radius: 0.625rem;  /* slightly rounded corners */
+}
+
+
+/* ==========================================================================
+   3. RESET AND BASE ELEMENT STYLES
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box; /* padding and borders no longer make elements wider */
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: 1.65;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none; /* each list is styled individually below */
+}
+
+a {
+  color: var(--color-accent);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--color-accent-dark);
+  text-decoration-thickness: 2px;
+}
+
+/* Stops a section heading sitting hard against the top edge after a nav click */
+[id] {
+  scroll-margin-top: var(--space-lg);
+}
+
+
+/* ==========================================================================
+   4. ACCESSIBILITY UTILITIES
+   ========================================================================== */
+/* Focus ring for keyboard users. :focus-visible means mouse clicks don't
+   show it, but pressing Tab does. */
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* Skip link: parked off-screen until it receives keyboard focus */
+.skip-link {
+  position: absolute;
+  top: -4rem;
+  left: var(--space-md);
+  z-index: 10;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius);
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  top: var(--space-md);
+  color: var(--color-on-accent);
+}
+
+/* Hides text visually but keeps it for screen readers. Used for the project
+   name inside each "View case study" link. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+
+/* ==========================================================================
+   5. SHARED LAYOUT UTILITIES, CONTAINERS AND SECTIONS
+   ========================================================================== */
+/* Centres content and stops it getting too wide on large monitors */
+.container {
+  width: 100%;
+  max-width: var(--max-width);
+  margin-inline: auto;
+  padding-inline: var(--space-lg);
+}
+
+.section {
+  padding-block: var(--space-xl);
+}
+
+/* Two sections get a slightly darker band to give the page rhythm */
+#about,
+#contact {
+  background-color: var(--color-surface-alt);
+}
+
+.section-intro {
+  max-width: var(--measure);
+  margin-bottom: var(--space-xl);
+  color: var(--color-text-muted);
+}
+
+
+/* ==========================================================================
+   6. TYPOGRAPHY
+   ========================================================================== */
+h1, h2, h3 {
+  margin: 0 0 var(--space-md);
+  font-family: var(--font-heading);
+  line-height: 1.2;
+  color: var(--color-text);
+}
+
+h1 { font-size: var(--text-h1); letter-spacing: -0.015em; }
+h2 { font-size: var(--text-h2); letter-spacing: -0.01em; }
+h3 { font-size: var(--text-h3); }
+
+p {
+  margin: 0 0 var(--space-md);
+}
+
+
+/* ==========================================================================
+   7. HEADER AND NAVIGATION
+   ========================================================================== */
+.site-header {
+  padding-block: var(--space-md);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.site-header .site-name {
+  position: relative;
+  inset: auto;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-self: center;
+  align-items: center;
+  width: fit-content;
+  height: fit-content;
+  z-index: 1;
+}
+
+/* Prevent a stretched pseudo-element from covering the page */
+.site-header .site-name::before,
+.site-header .site-name::after {
+  content: none !important;
+  display: none !important;
+}
+
+/* On phones the name sits above the links, and flex-wrap lets the links wrap */
+.header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-lg);
+}
+
+.site-name {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.site-name:hover {
+  color: var(--color-accent);
+}
+
+.nav-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-lg);
+}
+
+.nav-list a {
+  display: inline-block;
+  padding-block: var(--space-xs); /* bigger tap area on touch screens */
+  font-size: var(--text-small);
+  font-weight: 500;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.nav-list a:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+
+/* ==========================================================================
+   8. LINKS AND BUTTONS
+   ========================================================================== */
+.return-link {
+  display: inline-block;
+  width: fit-content;
+  color: var(--color-accent);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+}
+
+.return-link:hover {
+  color: var(--color-accent-dark);
+}
+
+/* Shared button shape. The two variants only change colours. */
+.button {
+  display: inline-block;
+  min-height: 2.75rem; /* at least 44px tall, so it is easy to tap */
+  padding: var(--space-sm) var(--space-lg);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.button-primary {
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.button-primary:hover {
+  background-color: var(--color-accent-dark);
+  border-color: var(--color-accent-dark);
+  color: var(--color-on-accent);
+}
+
+.button-secondary {
+  background-color: transparent;
+  color: var(--color-accent);
+}
+
+.button-secondary:hover {
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+
+/* ==========================================================================
+   9. HOMEPAGE HERO
+   ========================================================================== */
+.hero {
+  padding-block: var(--space-2xl);
+}
+
+.hero h1 {
+  max-width: 18em; /* keeps the long statement to a readable line length */
+  margin-bottom: var(--space-lg);
+}
+
+/* A thin accent rule gives the introduction a clear anchor without decoration */
+.hero-intro {
+  max-width: var(--measure);
+  margin-bottom: var(--space-xl);
+  padding-left: var(--space-md);
+  border-left: 4px solid var(--color-accent);
+  font-size: var(--text-lead);
+  color: var(--color-text-muted);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
+
+/* ==========================================================================
+   10. FEATURED PROJECT CARDS
+   ========================================================================== */
+/* auto-fit + minmax: the browser fits as many columns of at least 16rem as it
+   can. Phone = 1 column, tablet = 2, desktop = 3, with no media query. */
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--space-lg);
+}
+
+/* position: relative is needed for the "whole card is clickable" trick below.
+   height: 100% makes cards in the same row equal height. */
+.project-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.project-card:hover {
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.project-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-bottom: 1px solid var(--color-border);
+  /* round only the top corners so the image matches the card */
+  border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+}
+
+.project-card-body {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1; /* lets the link sit at the bottom of every card */
+  padding: var(--space-lg);
+}
+
+.project-summary {
+  margin-bottom: var(--space-lg);
+}
+
+/* Role and Tools: a small bold label above each value */
+.project-meta {
+  margin: 0 0 var(--space-lg);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-small);
+}
+
+.project-meta div + div {
+  margin-top: var(--space-sm);
+}
+
+.project-meta dt {
+  font-weight: 600;
+}
+
+.project-meta dd {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* margin-top: auto pushes the link to the bottom of the card */
+.card-link {
+  align-self: flex-start;
+  margin-top: auto;
+  padding-block: var(--space-xs);
+  font-weight: 700;
+  text-decoration-thickness: 2px;
+}
+
+/* "Stretched link": this invisible layer covers the whole card, so clicking
+   anywhere on the card opens the case study. The HTML still contains just
+   one link per card, so keyboard and screen reader users are not affected. */
+.card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+}
+
+/* Show the focus ring around the whole card instead of just the link text */
+.card-link:focus-visible {
+  outline: none;
+}
+
+.card-link:focus-visible::after {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+
+/* ==========================================================================
+   11. ABOUT SECTION
+   ========================================================================== */
+/* Mobile: one column, text first and photo underneath */
+.about-content {
+  display: grid;
+  gap: var(--space-xl);
+}
+
+.about-text p {
+  max-width: var(--measure); /* keeps lines a comfortable length */
+}
+
+.about-photo {
+  display: block;
+  width: 100%;
+  max-width: 22rem;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 0.75rem;
+}
+
+
+/* ==========================================================================
+   12. SKILLS, TOOLS, QUALIFICATIONS AND CERTIFICATIONS
+   ========================================================================== */
+.skills-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-xl);
+  margin-bottom: var(--space-xl);
+}
+
+.skills-group h3 {
+  margin-bottom: var(--space-sm);
+  padding-bottom: var(--space-sm);
+  border-bottom: 2px solid var(--color-accent);
+}
+
+.skills-group li {
+  padding-block: 0.25rem;
+}
+
+.tools-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+/* Tools shown as small tags */
+.tools-list li {
+  padding: 0.25rem var(--space-md);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font-size: var(--text-small);
+}
+
+/* Certification cards */
+.certification-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: var(--space-md);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.certification-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: var(--space-md);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+}
+
+.certification-list strong {
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.certification-list span {
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+
+/* ==========================================================================
+   13. CONTACT AND FOOTER
+   ========================================================================== */
+.contact-content > p {
+  max-width: var(--measure);
+}
+
+.contact-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin-top: var(--space-lg);
+  font-size: 1.125rem;
+}
+
+.contact-list a {
+  display: inline-block;
+  padding-block: var(--space-xs);
+  font-weight: 600;
+}
+
+.site-footer {
+  padding-block: var(--space-xl);
+  font-size: var(--text-small);
+  color: var(--color-text-muted);
+}
+
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-lg);
+}
+
+.footer-inner p {
+  margin: 0;
+}
+
+
+/* ==========================================================================
+   14. SHARED CASE-STUDY COMPONENTS
+   ========================================================================== */
+/* Case-study page spacing */
+
+.case-study-page main > .section {
+  padding-block: 2rem;
+}
+
+.case-study-page main > .section:first-child {
+  padding-top: 3rem;
+  padding-bottom: 2rem;
+}
+
+.case-study-page main > .section:last-child {
+  padding-top: 1.5rem;
+  padding-bottom: 3rem;
+}
+
+.case-study-page .card-link::after,
+.case-study-page .return-link::after {
+  content: none;
+  display: none;
+}
+
+/* Shared label typography. The colour is set per page in sections 15 to 17. */
+.responsive-portfolio-page .case-study-label,
+.travel-brochure-page .case-study-label,
+.english-toolkit-page .case-study-label {
+  margin-bottom: 0.75rem;
+  font-size: var(--text-small);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Feature layout: copy and preview image */
+.case-study-feature-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+.case-study-feature-copy {
+  min-width: 0;
+}
+
+.case-study-subsection + .case-study-subsection {
+  margin-top: 3rem;
+}
+
+.case-study-preview {
+  width: 100%;
+  margin: 0;
+}
+
+.case-study-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+}
+
+.case-study-preview figcaption {
+  margin-top: 0.5rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+  text-align: center;
+}
+
+.objectives-list {
+  margin: 0;
+  padding: 0;
+  list-style: none !important;
+}
+
+.objectives-list li {
+  position: relative;
+  display: block;
+  padding-left: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.objectives-list li::before {
+  content: "•";
+  position: absolute;
+  left: 0;
+  color: var(--color-accent);
+  font-weight: bold;
+}
+
+.process-section ol {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  padding: 0;
+  margin: 1.5rem 0 0;
+  list-style: none;
+  counter-reset: process-step;
+}
+
+.process-section li {
+  position: relative;
+  min-height: 5rem;
+  padding: 1rem 1rem 1rem 3.75rem;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  counter-increment: process-step;
+}
+
+.process-section li::before {
+  content: counter(process-step);
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  color: var(--color-on-accent);
+  background-color: var(--color-accent);
+  border-radius: 50%;
+  font-weight: 700;
+}
+
+.quality-section .container,
+.reflection-section .container {
+  padding: 1.75rem;
+  border-radius: 0.5rem;
+}
+
+.reflection-section .container {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-left: 0.35rem solid var(--color-accent);
+}
+
+
+/* ==========================================================================
+   15. TRAVEL BROCHURE PAGE
+   ========================================================================== */
+/* Theme: tea green and evergreen */
+.travel-brochure-page {
+  --color-bg: #eef4e8;
+  --color-surface: #fbfdf9;
+  --color-surface-alt: #e1eadb;
+  --color-text: #202a23;
+  --color-text-muted: #536057;
+  --color-border: #c7d4c0;
+  --color-accent: #2f6653;
+  --color-accent-dark: #1d493b;
+  --color-on-accent: #ffffff;
+}
+
+.travel-brochure-page .case-study-label {
+  color: var(--color-accent-dark);
+}
+
+.travel-brochure-page .quality-section .container {
+  background-color: #e8f0eb;
+  border: 1px solid #c7d8cf;
+}
+
+
+/* ==========================================================================
+   16. INTERNATIONAL ENGLISH TOOLKIT PAGE
+   ========================================================================== */
+/* Theme: navy and gold */
+.english-toolkit-page {
+  --color-bg: #f5f7fa;
+  --color-surface: #ffffff;
+  --color-surface-alt: #e8eef5;
+  --color-text: #172536;
+  --color-text-muted: #526274;
+  --color-border: #c8d3df;
+  --color-accent: #1f4e79;
+  --color-accent-dark: #153653;
+  --color-on-accent: #ffffff;
+  --color-toolkit-gold: #a4864f;
+  --color-toolkit-gold-text: #6f572f; /* darker gold for text, 5.8:1 or better on every toolkit background */
+}
+
+/* International English Learning Toolkit */
+.english-toolkit-page .toolkit-hero {
+  padding-bottom: 1rem;
+}
+
+.english-toolkit-page .case-study-label {
+  color: var(--color-toolkit-gold-text);
+}
+
+.english-toolkit-page .toolkit-hero h1 {
+  max-width: 50rem;
+  margin-bottom: 1rem;
+}
+
+.english-toolkit-page .toolkit-hero .section-intro {
+  max-width: 48rem;
+}
+
+.english-toolkit-page .toolkit-banner {
+  position: relative;
+  margin: 2rem 0 0;
+  overflow: hidden;
+  border-radius: 0.25rem;
+}
+
+.english-toolkit-page .toolkit-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-bottom: 0.4rem solid var(--color-toolkit-gold);
+  pointer-events: none;
+}
+
+.english-toolkit-page .toolkit-banner img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 1;
+  object-fit: cover;
+}
+
+.english-toolkit-page .curriculum-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0;
+  margin: 1.5rem 0 0;
+  list-style: none;
+}
+
+.english-toolkit-page .curriculum-list li {
+  display: inline-flex;
+  overflow: hidden;
+  padding: 0;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+}
+
+.english-toolkit-page .curriculum-name {
+  padding: 0.45rem 0.75rem 0.45rem 1rem;
+}
+
+.english-toolkit-page .curriculum-duration {
+  padding: 0.45rem 1rem 0.45rem 0.65rem;
+  color: var(--color-accent-dark);
+  font-weight: 700;
+}
+
+.english-toolkit-page .curriculum-note {
+  margin-top: 1rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+}
+
+.english-toolkit-page .curriculum-note a {
+  color: var(--color-accent);
+  font-weight: 700;
+  text-underline-offset: 0.2rem;
+}
+
+.english-toolkit-page .toolkit-process-section ol {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  padding: 0;
+  margin: 1.5rem 0 0;
+  list-style: none;
+  counter-reset: toolkit-step;
+}
+
+.english-toolkit-page .toolkit-process-section ol > li {
+  position: relative;
+  min-height: 5rem;
+  padding: 1rem 1rem 1rem 3.75rem;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  counter-increment: toolkit-step;
+}
+
+.english-toolkit-page .toolkit-process-section ol > li::before {
+  content: counter(toolkit-step);
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  color: var(--color-on-accent);
+  background-color: var(--color-accent);
+  border-radius: 50%;
+  font-weight: 700;
+}
+
+/* Toolkit content panels */
+.english-toolkit-page .toolkit-leadership-section .container,
+.english-toolkit-page .toolkit-quality-section .container,
+.english-toolkit-page .toolkit-reflection-section .container {
+  padding: 1.75rem;
+  border-radius: 0.5rem;
+}
+
+.english-toolkit-page .toolkit-leadership-section .container {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-left: 0.4rem solid var(--color-toolkit-gold);
+}
+
+.english-toolkit-page .toolkit-quality-section .container {
+  background-color: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
+  border-left: 0.4rem solid var(--color-accent);
+}
+
+.english-toolkit-page .toolkit-reflection-section .container {
+  color: var(--color-text);
+  background-color: #f3f1eb;
+  border: 1px solid var(--color-border);
+  border-top: 0.35rem solid var(--color-toolkit-gold);
+}
+
+.english-toolkit-page .toolkit-reflection-section h2,
+.english-toolkit-page .toolkit-reflection-section p {
+  color: inherit;
+}
+
+.english-toolkit-page .toolkit-process-section,
+.english-toolkit-page .toolkit-leadership-section,
+.english-toolkit-page .toolkit-quality-section,
+.english-toolkit-page .toolkit-reflection-section {
+  padding-block: 0.75rem;
+}
+
+
+/* ==========================================================================
+   17. ACCESSIBLE RESPONSIVE PORTFOLIO PAGE
+   Theme: automatic cream-to-charcoal transition (animation in section 18).
+   These rules deliberately follow sections 7 and 8 so they override them at
+   equal specificity.
+   ========================================================================== */
+.responsive-portfolio-page .case-study-label {
+  color: var(--color-text);
+}
+
+/* Live responsive website demonstration */
+.responsive-portfolio-page .preview-introduction {
+  margin-bottom: 1.5rem;
+}
+
+.responsive-portfolio-page .preview-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.responsive-portfolio-page .browser-preview {
+  overflow: hidden;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 0.65rem;
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 12%);
+}
+
+.responsive-portfolio-page .browser-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  padding-inline: 0.85rem;
+  color: var(--color-text);
+  background-color: var(--color-surface-alt);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.responsive-portfolio-page .browser-toolbar span {
+  width: 0.65rem;
+  height: 0.65rem;
+  background-color: var(--color-border);
+  border-radius: 50%;
+}
+
+.responsive-portfolio-page .browser-toolbar p {
+  margin: 0 0 0 0.5rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+}
+
+.responsive-portfolio-page .browser-preview iframe {
+  display: block;
+  width: 100%;
+  height: 28rem;
+  border: 0;
+  background-color: #faf7f2;
+}
+
+.responsive-portfolio-page .mobile-preview {
+  width: 100%;
+  max-width: 24rem;
+  justify-self: center;
+}
+
+.responsive-portfolio-page .preview-note {
+  margin-top: 1rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+  text-align: center;
+}
+
+.responsive-portfolio-page {
+  --color-bg: var(--portfolio-bg);
+  --color-surface: var(--portfolio-surface);
+  --color-surface-alt: var(--portfolio-surface-alt);
+  --color-text: var(--portfolio-text);
+  --color-text-muted: var(--portfolio-muted);
+  --color-border: var(--portfolio-border);
+  --color-accent: var(--portfolio-accent);
+  --color-accent-dark: var(--portfolio-text);
+  --color-on-accent: var(--portfolio-on-accent);
+
+  color: var(--color-text);
+  background-color: var(--color-bg);
+}
+
+.responsive-portfolio-page .site-header,
+.responsive-portfolio-page .site-footer,
+.responsive-portfolio-page .section,
+.responsive-portfolio-page .project-meta > div {
+  color: var(--color-text);
+  background-color: transparent;
+  border-color: var(--color-border);
+}
+
+.responsive-portfolio-page h1,
+.responsive-portfolio-page h2,
+.responsive-portfolio-page h3,
+.responsive-portfolio-page p,
+.responsive-portfolio-page li,
+.responsive-portfolio-page dt,
+.responsive-portfolio-page dd,
+.responsive-portfolio-page .site-name,
+.responsive-portfolio-page .nav-list a {
+  color: inherit;
+}
+
+.responsive-portfolio-page .section-intro,
+.responsive-portfolio-page figcaption {
+  color: var(--color-text-muted);
+}
+
+.responsive-portfolio-page .project-meta > div,
+.responsive-portfolio-page .skills-group,
+.responsive-portfolio-page .quality-section .container,
+.responsive-portfolio-page .reflection-section .container {
+  background-color: var(--color-surface);
+  border-color: var(--color-border);
+}
+
+/* Border width and style for the quality panel. The rule above sets only the
+   colour; the width and style used to come from the unscoped travel rule. */
+.responsive-portfolio-page .quality-section .container {
+  border: 1px solid var(--color-border);
+}
+
+.responsive-portfolio-page img {
+  border-color: var(--color-border);
+}
+
+.responsive-portfolio-page .button-secondary {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.responsive-portfolio-page .button-secondary:hover {
+  color: var(--color-bg);
+  background-color: var(--color-accent-dark);
+}
+
+.responsive-portfolio-page .coming-soon-button {
+  cursor: not-allowed;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.responsive-portfolio-page .coming-soon-label {
+  margin-left: 0.35rem;
+  font-size: 0.8em;
+  font-weight: 400;
+}
+
+
+/* ==========================================================================
+   18. ANIMATIONS AND KEYFRAMES
+   The page eases from cream to charcoal on load, and
+   .is-leaving plays the reverse before the page navigates away.
+   ========================================================================== */
+@keyframes portfolio-theme-shift {
+  /* Beginning of page: original cream theme */
+  0%,
+  25% {
+    --portfolio-bg: #faf7f2;
+    --portfolio-surface: #ffffff;
+    --portfolio-surface-alt: #f0ebe2;
+    --portfolio-text: #26272b;
+    --portfolio-muted: #55565c;
+    --portfolio-border: #ddd6ca;
+    --portfolio-accent: #111111;
+    --portfolio-on-accent: #ffffff;
+  }
+
+  /* Transitional grey stage */
+  48% {
+    --portfolio-bg: #b8b5b0;
+    --portfolio-surface: #cac8c4;
+    --portfolio-surface-alt: #aaa8a4;
+    --portfolio-text: #202020;
+    --portfolio-muted: #3d3d3d;
+    --portfolio-border: #8a8885;
+    --portfolio-accent: #565656;
+    --portfolio-on-accent: #ffffff;
+  }
+
+  /* Switch to light text once the background becomes dark */
+  55% {
+    --portfolio-bg: #555555;
+    --portfolio-surface: #626262;
+    --portfolio-surface-alt: #4a4a4a;
+    --portfolio-text: #f2f2f2;
+    --portfolio-muted: #dedede;
+    --portfolio-border: #818181;
+    --portfolio-accent: #e0e0e0;
+    --portfolio-on-accent: #171717;
+  }
+
+  /* Bottom of page: full charcoal theme */
+  75%,
+  100% {
+    --portfolio-bg: #171717;
+    --portfolio-surface: #242424;
+    --portfolio-surface-alt: #1e1e1e;
+    --portfolio-text: #f2f2f2;
+    --portfolio-muted: #bdbdbd;
+    --portfolio-border: #484848;
+    --portfolio-accent: #d0d0d0;
+    --portfolio-on-accent: #171717;
+  }
+}
+
+.responsive-portfolio-page {
+  animation-name: portfolio-theme-shift;
+  animation-duration: 2s;
+  animation-delay: 0s;
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: forwards;
+}
+
+@keyframes portfolio-theme-return {
+  0% {
+    --portfolio-bg: #171717;
+    --portfolio-surface: #242424;
+    --portfolio-surface-alt: #1e1e1e;
+    --portfolio-text: #f2f2f2;
+    --portfolio-muted: #bdbdbd;
+    --portfolio-border: #484848;
+    --portfolio-accent: #d0d0d0;
+    --portfolio-on-accent: #171717;
+  }
+
+  45% {
+    --portfolio-bg: #555555;
+    --portfolio-surface: #626262;
+    --portfolio-surface-alt: #4a4a4a;
+    --portfolio-text: #f2f2f2;
+    --portfolio-muted: #dedede;
+    --portfolio-border: #818181;
+    --portfolio-accent: #e0e0e0;
+    --portfolio-on-accent: #171717;
+  }
+
+  52% {
+    --portfolio-bg: #b8b5b0;
+    --portfolio-surface: #cac8c4;
+    --portfolio-surface-alt: #aaa8a4;
+    --portfolio-text: #202020;
+    --portfolio-muted: #3d3d3d;
+    --portfolio-border: #8a8885;
+    --portfolio-accent: #565656;
+    --portfolio-on-accent: #ffffff;
+  }
+
+  100% {
+    --portfolio-bg: #faf7f2;
+    --portfolio-surface: #ffffff;
+    --portfolio-surface-alt: #f0ebe2;
+    --portfolio-text: #26272b;
+    --portfolio-muted: #55565c;
+    --portfolio-border: #ddd6ca;
+    --portfolio-accent: #111111;
+    --portfolio-on-accent: #ffffff;
+  }
+}
+
+.responsive-portfolio-page.is-leaving {
+  animation-name: portfolio-theme-return;
+  animation-duration: 700ms;
+  animation-delay: 0s;
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: forwards;
+}
+
+
+/* ==========================================================================
+   19. RESPONSIVE MEDIA QUERIES
+   These rules only apply once the screen is at least the stated width.
+   ========================================================================== */
+/* Tablet and up: more breathing room and two-column skills */
+@media (min-width: 40rem) {
+  .container {
+    padding-inline: var(--space-xl);
+  }
+
+  .hero {
+    padding-block: var(--space-3xl);
+  }
+
+  .skills-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .contact-list {
+    flex-direction: row;
+    gap: var(--space-xl);
+  }
+}
+
+/* Wider screens: text on the left, photo on the right */
+@media (min-width: 56rem) {
+  .about-content {
+    grid-template-columns: minmax(0, 1fr) 20rem; /* text takes the space left over */
+    gap: var(--space-2xl);
+    align-items: start; /* photo lines up with the top of the heading */
+  }
+
+  .about-photo img {
+    max-width: none; /* fill the whole 20rem column */
+  }
+}
+
+/* Desktop: four skill columns */
+@media (min-width: 64rem) {
+  .skills-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* Accessible Responsive Portfolio: live preview grid */
+@media (min-width: 64rem) {
+  .responsive-portfolio-page .preview-grid {
+    grid-template-columns: minmax(0, 1fr) 24rem;
+  }
+}
+
+/* Case studies: feature grid and preview image */
+@media (min-width: 56rem) {
+  .case-study-feature-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(24rem, 1fr);
+    gap: 4rem;
+  }
+
+  .case-study-preview {
+    align-self: center;
+  }
+}
+
+/* Case studies: process steps */
+@media (min-width: 48rem) {
+  .process-section ol {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* International English toolkit: process steps */
+@media (min-width: 48rem) {
+  .english-toolkit-page .toolkit-process-section ol {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+
+/* ==========================================================================
+   20. REDUCED-MOTION AND ACCESSIBILITY OVERRIDES
+   Smooth scrolling is only enabled for people who have NOT asked their device
+   to reduce motion. If they have, all transitions and animations are switched
+   off too.
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  .responsive-portfolio-page {
+    animation: none;
+  }
+}
